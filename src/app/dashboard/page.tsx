@@ -101,11 +101,43 @@ export default function DashboardPage() {
   } | null>(null);
   const [inputOpenForDay, setInputOpenForDay] = useState<number | null>(null);
   const [panelOpen, setPanelOpen] = useState(false);
+  const [activeTab, setActiveTab] = useState<"Plan" | "Resultados" | "Agente">(
+    "Plan",
+  );
+
+  const TABS = ["Plan", "Resultados", "Agente"] as const;
 
   return (
     <div className="flex h-screen flex-col">
-      <header className="flex h-14 shrink-0 items-center justify-between border-b border-warm-100 bg-white px-6">
+      <header className="relative flex h-14 shrink-0 items-center justify-between border-b border-warm-100 bg-white px-6">
         <p className="font-sans text-lg font-medium text-indigo-950">Kōnten</p>
+
+        <nav className="absolute bottom-0 left-1/2 flex -translate-x-1/2 items-center border-b border-warm-100">
+          {TABS.map((tab) => {
+            const isActive = activeTab === tab;
+            return (
+              <button
+                key={tab}
+                type="button"
+                onClick={() => setActiveTab(tab)}
+                className={`cursor-pointer border-b-2 px-4 py-1 text-sm font-medium transition-colors ${
+                  isActive
+                    ? "border-indigo-950 text-indigo-950"
+                    : "border-transparent text-warm-700/70 hover:text-warm-900"
+                }`}
+              >
+                {tab}
+                {tab === "Agente" && (
+                  <span
+                    aria-hidden
+                    className="ml-1 mb-0.5 inline-block h-1.5 w-1.5 rounded-full bg-teal-500"
+                  />
+                )}
+              </button>
+            );
+          })}
+        </nav>
+
         <div className="flex items-center gap-3">
           <p className="text-sm font-medium text-warm-900">Ana García</p>
           <div className="flex h-8 w-8 items-center justify-center rounded-full bg-indigo-950 text-xs font-medium text-white">
@@ -115,6 +147,17 @@ export default function DashboardPage() {
       </header>
 
       <div className="flex flex-1 gap-6 overflow-y-auto bg-warm-50 px-6 py-6">
+        {activeTab !== "Plan" && (
+          <div className="flex flex-1 items-center justify-center">
+            <p className="text-center text-sm text-warm-700/70">
+              {activeTab === "Resultados"
+                ? "Resultados disponibles después de tu primera semana"
+                : "El agente estará disponible pronto"}
+            </p>
+          </div>
+        )}
+        {activeTab === "Plan" && (
+        <>
         <section className="flex-1">
           <div className="rounded-2xl border border-warm-100 bg-white p-5">
             <div className="mb-5 flex items-center justify-between">
@@ -236,6 +279,8 @@ export default function DashboardPage() {
             </button>
           </div>
         </aside>
+        </>
+        )}
       </div>
 
       {selectedChip && (
