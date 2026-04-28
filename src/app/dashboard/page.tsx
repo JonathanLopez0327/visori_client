@@ -94,6 +94,82 @@ const CHIP_STYLES: Record<ChipFormat, string> = {
   Foto: "bg-amber-400/20 text-warm-900",
 };
 
+type Period = "Semana" | "Mes";
+
+type ResultsData = {
+  audience: { number: string; delta: string; barWidth: string };
+  bestContent: {
+    chipLabel: string;
+    chipClasses: string;
+    reach: string;
+    reason: string;
+  };
+  consistency: {
+    streak: number;
+    streakLabel: string;
+    days: { published: boolean; label: string }[];
+  };
+  insight: string;
+};
+
+const RESULTS: Record<Period, ResultsData> = {
+  Semana: {
+    audience: {
+      number: "+284",
+      delta: "+18% vs semana anterior",
+      barWidth: "w-[65%]",
+    },
+    bestContent: {
+      chipLabel: "Carrusel · Martes",
+      chipClasses: "bg-teal-50 text-teal-800",
+      reach: "4.200",
+      reason:
+        "Los carruseles educativos generan 3× más guardados en tu nicho",
+    },
+    consistency: {
+      streak: 4,
+      streakLabel: "semanas seguidas",
+      days: [
+        { published: true, label: "L" },
+        { published: true, label: "M" },
+        { published: false, label: "X" },
+        { published: true, label: "J" },
+        { published: true, label: "V" },
+        { published: false, label: "S" },
+        { published: true, label: "D" },
+      ],
+    },
+    insight:
+      "Tu mejor día fue el martes. Si hubieras publicado también el jueves habrías alcanzado un 60% más de personas esta semana.",
+  },
+  Mes: {
+    audience: {
+      number: "+1.240",
+      delta: "+24% vs mes anterior",
+      barWidth: "w-[78%]",
+    },
+    bestContent: {
+      chipLabel: "Reel · Jueves",
+      chipClasses: "bg-indigo-50 text-indigo-950",
+      reach: "18.700",
+      reason:
+        "Los Reels de proceso tienen el mayor alcance orgánico de tu categoría",
+    },
+    consistency: {
+      streak: 3,
+      streakLabel: "semanas seguidas",
+      days: [
+        { published: true, label: "S1" },
+        { published: true, label: "S2" },
+        { published: false, label: "S3" },
+        { published: true, label: "S4" },
+      ],
+    },
+    insight:
+      "Publicaste 14 de 30 días este mes. Los creadores que publican 20+ días al mes tienen el doble de crecimiento en seguidores.",
+  },
+};
+
 export default function DashboardPage() {
   const [selectedChip, setSelectedChip] = useState<{
     day: DayPlan;
@@ -104,8 +180,22 @@ export default function DashboardPage() {
   const [activeTab, setActiveTab] = useState<"Plan" | "Resultados" | "Agente">(
     "Plan",
   );
+  const [period, setPeriod] = useState<Period>("Semana");
+  const [resultsVisible, setResultsVisible] = useState(true);
+
+  const switchPeriod = (next: Period) => {
+    if (next === period) return;
+    setResultsVisible(false);
+    setTimeout(() => {
+      setPeriod(next);
+      setResultsVisible(true);
+    }, 150);
+  };
 
   const TABS = ["Plan", "Resultados", "Agente"] as const;
+  const PERIODS = ["Semana", "Mes"] as const;
+  const data = RESULTS[period];
+  const fadeClass = `transition-opacity duration-200 ${resultsVisible ? "opacity-100" : "opacity-0"}`;
 
   return (
     <div className="flex h-screen flex-col">
@@ -147,14 +237,169 @@ export default function DashboardPage() {
       </header>
 
       <div className="flex flex-1 gap-6 overflow-y-auto bg-warm-50 px-6 py-6">
-        {activeTab !== "Plan" && (
+        {activeTab === "Agente" && (
           <div className="flex flex-1 items-center justify-center">
             <p className="text-center text-sm text-warm-700/70">
-              {activeTab === "Resultados"
-                ? "Resultados disponibles después de tu primera semana"
-                : "El agente estará disponible pronto"}
+              El agente estará disponible pronto
             </p>
           </div>
+        )}
+
+        {activeTab === "Resultados" && (
+          <>
+            <section className="flex-1">
+              <div className="mb-5 flex items-center justify-between">
+                <h2 className="font-sans text-xl font-medium text-indigo-950">
+                  Tus resultados
+                </h2>
+                <div className="flex items-center gap-1 rounded-full bg-warm-100 p-1">
+                  {PERIODS.map((p) => {
+                    const active = period === p;
+                    return (
+                      <button
+                        key={p}
+                        type="button"
+                        onClick={() => switchPeriod(p)}
+                        className={
+                          active
+                            ? "rounded-full bg-white px-4 py-1 text-sm font-medium text-indigo-950"
+                            : "px-4 py-1 text-sm text-warm-700/70 transition-colors hover:text-warm-900"
+                        }
+                      >
+                        {p}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div className="flex flex-col gap-4">
+                <div
+                  className={`rounded-2xl border border-warm-100 bg-white p-5 ${fadeClass}`}
+                >
+                  <p className="mb-3 text-sm font-medium text-warm-700/70">
+                    ¿Está creciendo tu audiencia?
+                  </p>
+                  <p className="font-mono text-4xl font-medium text-indigo-950">
+                    {data.audience.number}
+                  </p>
+                  <p className="mt-1 text-xs font-medium text-teal-800">
+                    {data.audience.delta}
+                  </p>
+                  <div className="mt-3 h-1 w-full overflow-hidden rounded-full bg-warm-100">
+                    <div
+                      className={`h-full rounded-full bg-teal-500 ${data.audience.barWidth}`}
+                    />
+                  </div>
+                  <button
+                    type="button"
+                    className="mt-4 flex cursor-pointer items-center gap-1 text-xs font-medium text-indigo-950 transition-colors hover:text-teal-800"
+                  >
+                    ¿Cómo puedo acelerar este crecimiento? ↗
+                  </button>
+                </div>
+
+                <div
+                  className={`rounded-2xl border border-warm-100 bg-white p-5 ${fadeClass}`}
+                >
+                  <p className="mb-3 text-sm font-medium text-warm-700/70">
+                    ¿Qué contenido te funcionó mejor?
+                  </p>
+                  <span
+                    className={`inline-block rounded-lg px-3 py-1 text-xs font-medium ${data.bestContent.chipClasses}`}
+                  >
+                    {data.bestContent.chipLabel}
+                  </span>
+                  <p className="mt-3 font-mono text-2xl font-medium text-indigo-950">
+                    {data.bestContent.reach}
+                  </p>
+                  <p className="text-xs text-warm-700/70">
+                    personas alcanzadas
+                  </p>
+                  <p className="mt-2 text-xs italic leading-relaxed text-warm-700">
+                    {data.bestContent.reason}
+                  </p>
+                  <button
+                    type="button"
+                    className="mt-4 flex cursor-pointer items-center gap-1 text-xs font-medium text-indigo-950 transition-colors hover:text-teal-800"
+                  >
+                    Generar más contenido como este ↗
+                  </button>
+                </div>
+
+                <div
+                  className={`rounded-2xl border border-warm-100 bg-white p-5 ${fadeClass}`}
+                >
+                  <p className="mb-3 text-sm font-medium text-warm-700/70">
+                    ¿Estás publicando con consistencia?
+                  </p>
+                  <div className="flex items-baseline gap-2">
+                    <p className="font-mono text-4xl font-medium text-indigo-950">
+                      {data.consistency.streak}
+                    </p>
+                    <p className="text-sm text-warm-700/70">
+                      {data.consistency.streakLabel}
+                    </p>
+                  </div>
+                  <div className="mt-4 flex gap-2">
+                    {data.consistency.days.map((d, i) => (
+                      <div
+                        key={`${d.label}-${i}`}
+                        className="flex flex-col items-center gap-1"
+                      >
+                        <div
+                          className={`flex h-8 w-8 items-center justify-center rounded-full ${
+                            d.published ? "bg-teal-50" : "bg-warm-100"
+                          }`}
+                        >
+                          <div
+                            className={`h-3 w-3 rounded-full ${
+                              d.published ? "bg-teal-500" : "bg-warm-700/30"
+                            }`}
+                          />
+                        </div>
+                        <p className="text-xs text-warm-700/50">{d.label}</p>
+                      </div>
+                    ))}
+                  </div>
+                  <button
+                    type="button"
+                    className="mt-4 flex cursor-pointer items-center gap-1 text-xs font-medium text-indigo-950 transition-colors hover:text-teal-800"
+                  >
+                    Ayúdame a mantener la racha esta semana ↗
+                  </button>
+                </div>
+              </div>
+            </section>
+
+            <aside className="flex w-[260px] shrink-0 flex-col gap-4">
+              <div className="rounded-2xl border border-warm-100 bg-white p-5">
+                <div className="mb-4 flex items-center gap-2">
+                  <span
+                    aria-hidden
+                    className="h-2 w-2 rounded-full bg-teal-500"
+                  />
+                  <p className="text-xs uppercase tracking-wide text-warm-700/70">
+                    Insight de tu estratega
+                  </p>
+                </div>
+                <div
+                  className={`rounded-2xl rounded-tl-sm bg-warm-50 p-4 text-sm leading-relaxed text-warm-700 ${fadeClass}`}
+                >
+                  {data.insight}
+                </div>
+                <p className="mt-2 text-xs text-warm-700/50">
+                  Basado en 24 posts analizados
+                </p>
+                <button
+                  type="button"
+                  className="mt-5 w-full rounded-xl border border-indigo-950 bg-white py-2.5 text-sm font-medium text-indigo-950 transition-colors hover:bg-indigo-50"
+                >
+                  Hablar con el agente
+                </button>
+              </div>
+            </aside>
+          </>
         )}
         {activeTab === "Plan" && (
         <>
