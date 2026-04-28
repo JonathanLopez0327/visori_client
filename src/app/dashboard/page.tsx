@@ -1,34 +1,91 @@
 "use client";
 
+import { useState } from "react";
+
 type ChipFormat = "Reel" | "Carrusel" | "Foto";
+
+type Post = {
+  format: ChipFormat;
+  time: string;
+  title: string;
+  reason: string;
+};
 
 type DayPlan = {
   name: string;
+  fullName: string;
   number: number;
   isToday?: boolean;
-  posts: { format: ChipFormat; time: string }[];
+  posts: Post[];
 };
 
 const WEEK: DayPlan[] = [
   {
     name: "Lun",
+    fullName: "Lunes",
     number: 28,
     isToday: true,
-    posts: [{ format: "Reel", time: "7pm" }],
-  },
-  { name: "Mar", number: 29, posts: [{ format: "Carrusel", time: "6pm" }] },
-  { name: "Mié", number: 30, posts: [] },
-  {
-    name: "Jue",
-    number: 1,
     posts: [
-      { format: "Reel", time: "8pm" },
-      { format: "Foto", time: "12pm" },
+      {
+        format: "Reel",
+        time: "7pm",
+        title: "Muestra tu proceso de trabajo",
+        reason:
+          "Tu audiencia interactúa 40% más los lunes en la mañana.",
+      },
     ],
   },
-  { name: "Vie", number: 2, posts: [] },
-  { name: "Sáb", number: 3, posts: [{ format: "Carrusel", time: "10am" }] },
-  { name: "Dom", number: 4, posts: [] },
+  {
+    name: "Mar",
+    fullName: "Martes",
+    number: 29,
+    posts: [
+      {
+        format: "Carrusel",
+        time: "6pm",
+        title: "3 errores que cometes al crear contenido",
+        reason:
+          "Los carruseles educativos generan 2× más guardados en tu nicho.",
+      },
+    ],
+  },
+  { name: "Mié", fullName: "Miércoles", number: 30, posts: [] },
+  {
+    name: "Jue",
+    fullName: "Jueves",
+    number: 1,
+    posts: [
+      {
+        format: "Reel",
+        time: "8pm",
+        title: "Tendencias de tu nicho esta semana",
+        reason: "El alcance de tus Reels es 3× mayor los jueves.",
+      },
+      {
+        format: "Foto",
+        time: "12pm",
+        title: "Foto de tu espacio de trabajo",
+        reason:
+          "Las fotos de workspace tienen alto engagement en tu categoría.",
+      },
+    ],
+  },
+  { name: "Vie", fullName: "Viernes", number: 2, posts: [] },
+  {
+    name: "Sáb",
+    fullName: "Sábado",
+    number: 3,
+    posts: [
+      {
+        format: "Carrusel",
+        time: "10am",
+        title: "Herramientas que uso para crear contenido",
+        reason:
+          "Tu audiencia está más activa los sábados antes del mediodía.",
+      },
+    ],
+  },
+  { name: "Dom", fullName: "Domingo", number: 4, posts: [] },
 ];
 
 const CHIP_STYLES: Record<ChipFormat, string> = {
@@ -38,6 +95,13 @@ const CHIP_STYLES: Record<ChipFormat, string> = {
 };
 
 export default function DashboardPage() {
+  const [selectedChip, setSelectedChip] = useState<{
+    day: DayPlan;
+    post: Post;
+  } | null>(null);
+  const [inputOpenForDay, setInputOpenForDay] = useState<number | null>(null);
+  const [panelOpen, setPanelOpen] = useState(false);
+
   return (
     <div className="flex h-screen flex-col">
       <header className="flex h-14 shrink-0 items-center justify-between border-b border-warm-100 bg-white px-6">
@@ -74,7 +138,7 @@ export default function DashboardPage() {
             </div>
 
             <div className="grid grid-cols-7 gap-2">
-              {WEEK.map((day) => (
+              {WEEK.map((day, dayIdx) => (
                 <div key={day.name}>
                   <p className="mb-1 text-center text-xs uppercase tracking-wide text-warm-700/70">
                     {day.name}
@@ -91,19 +155,38 @@ export default function DashboardPage() {
                   )}
 
                   {day.posts.length === 0 ? (
-                    <div className="w-full rounded-lg border border-dashed border-warm-100 py-3 text-center text-sm text-warm-700/40">
-                      +
-                    </div>
+                    inputOpenForDay === dayIdx ? (
+                      <input
+                        type="text"
+                        autoFocus
+                        placeholder="Ej: Story 6pm"
+                        onBlur={() => setInputOpenForDay(null)}
+                        onKeyDown={(e) => {
+                          if (e.key === "Enter") setInputOpenForDay(null);
+                        }}
+                        className="w-full rounded-lg border border-indigo-950 px-2 py-1.5 text-xs outline-none"
+                      />
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => setInputOpenForDay(dayIdx)}
+                        className="w-full rounded-lg border border-dashed border-warm-100 py-3 text-center text-sm text-warm-700/40 transition-colors hover:border-warm-700/60 hover:text-warm-700/70"
+                      >
+                        +
+                      </button>
+                    )
                   ) : (
                     <div className="flex flex-col gap-1">
                       {day.posts.map((post) => (
-                        <div
+                        <button
+                          type="button"
                           key={`${day.name}-${post.format}-${post.time}`}
-                          className={`w-full rounded-lg px-2 py-1.5 text-left text-xs font-medium ${CHIP_STYLES[post.format]}`}
+                          onClick={() => setSelectedChip({ day, post })}
+                          className={`w-full rounded-lg px-2 py-1.5 text-left text-xs font-medium transition-opacity hover:opacity-80 ${CHIP_STYLES[post.format]}`}
                         >
                           <p>{post.format}</p>
                           <p className="text-xs opacity-70">{post.time}</p>
-                        </div>
+                        </button>
                       ))}
                     </div>
                   )}
@@ -146,6 +229,7 @@ export default function DashboardPage() {
 
             <button
               type="button"
+              onClick={() => setPanelOpen(true)}
               className="mt-2 w-full rounded-xl border border-indigo-950 bg-white py-2.5 text-sm font-medium text-indigo-950 transition-colors hover:bg-indigo-50"
             >
               ¿Por qué este plan?
@@ -153,6 +237,100 @@ export default function DashboardPage() {
           </div>
         </aside>
       </div>
+
+      {selectedChip && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          onClick={() => setSelectedChip(null)}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/40"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="relative mx-4 w-full max-w-sm rounded-2xl bg-white p-6"
+          >
+            <div className="flex items-start justify-between">
+              <span
+                className={`rounded-lg px-2 py-1.5 text-xs font-medium ${CHIP_STYLES[selectedChip.post.format]}`}
+              >
+                {selectedChip.post.format} · {selectedChip.day.fullName}
+              </span>
+            </div>
+            <button
+              type="button"
+              aria-label="Cerrar"
+              onClick={() => setSelectedChip(null)}
+              className="absolute right-4 top-4 text-xl text-warm-700/50 transition-colors hover:text-warm-900"
+            >
+              ×
+            </button>
+
+            <p className="mt-3 text-base font-medium text-warm-900">
+              {selectedChip.post.title}
+            </p>
+
+            <div className="mt-3">
+              <p className="mb-1 text-xs uppercase tracking-wide text-warm-700/70">
+                ¿Por qué este contenido?
+              </p>
+              <p className="text-sm leading-relaxed text-warm-700">
+                {selectedChip.post.reason}
+              </p>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setSelectedChip(null)}
+              className="mt-5 w-full rounded-xl bg-indigo-950 py-2.5 text-sm font-medium text-white transition-colors hover:bg-indigo-900"
+            >
+              Entendido
+            </button>
+          </div>
+        </div>
+      )}
+
+      <aside
+        aria-hidden={!panelOpen}
+        className={`fixed right-0 top-0 z-40 flex h-full w-[340px] flex-col border-l border-warm-100 bg-white p-6 transition-transform duration-300 ${
+          panelOpen ? "translate-x-0" : "translate-x-full"
+        }`}
+      >
+        <div className="mb-5 flex items-center justify-between">
+          <p className="text-base font-medium text-indigo-950">Tu estratega</p>
+          <button
+            type="button"
+            aria-label="Cerrar panel"
+            onClick={() => setPanelOpen(false)}
+            className="text-xl text-warm-700/50 transition-colors hover:text-warm-900"
+          >
+            ×
+          </button>
+        </div>
+
+        <div className="rounded-2xl rounded-tl-sm bg-warm-50 p-4 text-sm leading-relaxed text-warm-700">
+          Este plan está basado en tus mejores horarios históricos y los
+          formatos que más engagement generan en tu nicho. Los martes y jueves
+          son tus días de mayor alcance, por eso concentré ahí los Reels.
+        </div>
+
+        <p className="mt-2 text-xs text-warm-700/50">
+          Basado en 24 posts analizados
+        </p>
+
+        <div className="mt-auto flex items-center gap-2 border-t border-warm-100 pt-4">
+          <input
+            type="text"
+            placeholder="Pregunta algo..."
+            className="flex-1 rounded-xl border border-warm-100 bg-warm-50 px-3 py-2 text-sm outline-none"
+          />
+          <button
+            type="button"
+            className="rounded-xl bg-indigo-950 px-3 py-2 text-sm text-white"
+          >
+            →
+          </button>
+        </div>
+      </aside>
     </div>
   );
 }
