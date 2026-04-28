@@ -18,6 +18,17 @@
 
   --font-sans: var(--font-sans);
   --font-mono: var(--font-mono);
+
+  --animate-progress-fill: progress-fill 28s linear forwards;
+}
+
+@keyframes progress-fill {
+  from {
+    width: 0%;
+  }
+  to {
+    width: 95%;
+  }
 }
 
 body {
